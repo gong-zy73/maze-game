@@ -10,13 +10,29 @@
  *      所以按住方向键也不会一帧窜出去好几格。
  *   2. 能不能走由"目标格"决定：越界、墙 一律不动；
  *      其余地块（地板/草地/熔岩/终点）都可以踩进去。
- *   3. 本模块只产出"状态"，不决定胜负：
+ *   3. 不同地块踩上去的后果不一样：
+ *        地板   —— 正常速度
+ *        草地   —— 下一步的冷却变长（走起来更慢）
+ *        熔岩   —— 第一次只惩罚停顿，累计第二次判负
+ *        终点   —— 立刻置胜利标志
+ *   4. 本模块只产出"状态"，不决定胜负：
  *      dead / reachedGoal 两个标志交给 game.c 去流转状态机。
  * ============================================================ */
 #include "maze.h"
 
+/* ---------------- 手感参数（调这三个数就能改难度） ---------------- */
+
 /* 走一格需要的时间（秒）。数值越小，手感越快。 */
 #define MOVE_TIME_NORMAL 0.14f
+
+/* 草地上的冷却：普通地面的 3 倍，也就是"速度降到三分之一" */
+#define MOVE_TIME_GRASS (MOVE_TIME_NORMAL * 3.0f)
+
+/* 第一次踩熔岩后的惩罚停顿：普通冷却的 2 倍 */
+#define MOVE_TIME_LAVA (MOVE_TIME_NORMAL * 2.0f)
+
+/* 踩几次熔岩判定失败（说明书要求：第一次不死，第二次失败） */
+#define LAVA_LIMIT 2
 
 /* ------------------------------------------------------------
  * Player_Init —— 出生在起点
@@ -74,6 +90,49 @@ static Vec2i ReadDirection(void)
 }
 
 /* ------------------------------------------------------------
+ * ApplyTileEffect —— 踩上某块地之后的结算
+ *
+ * 分成"冷却收尾"和"状态判定"两件事，逻辑集中在这里，
+ * 以后要加新地块（比如冰面、传送门），只改这一个函数。
+ * ------------------------------------------------------------ */
+static void ApplyTileEffect(Player *p, TileType tile)
+{
+    switch (tile) {
+    case TILE_GRASS:
+        /* 草地：踩上去之后，下一步要等更久 */
+        p->moveTimer = MOVE_TIME_GRASS;
+        break;
+
+    case TILE_LAVA:
+        p->lavaHits++;
+        MZ_LOG_INFO("[Player] 踩到熔岩，第 %d 次", p->lavaHits);
+
+        if (p->lavaHits >= LAVA_LIMIT) {
+            /* 第二次：直接判负 */
+            p->dead = true;
+            MZ_LOG_INFO("[Player] 熔岩踩满 %d 次，判负", LAVA_LIMIT);
+        } else {
+            /* 第一次：不死，但要停顿一下作为惩罚 */
+            p->moveTimer = MOVE_TIME_LAVA;
+            MZ_LOG_INFO("[Player] 熔岩惩罚停顿 %.2fs", (double)MOVE_TIME_LAVA);
+        }
+        break;
+
+    case TILE_END:
+        /* 终点：置胜利标志，game.c 会切到 WIN 状态 */
+        p->reachedGoal = true;
+        p->moveTimer   = MOVE_TIME_NORMAL;
+        MZ_LOG_INFO("[Player] 到达终点 (steps 由 game.c 统计)");
+        break;
+
+    default:
+        /* 地板等：正常速度 */
+        p->moveTimer = MOVE_TIME_NORMAL;
+        break;
+    }
+}
+
+/* ------------------------------------------------------------
  * Player_Update —— 每帧更新
  * ------------------------------------------------------------ */
 void Player_Update(Player *p, const Map *map, float dt)
@@ -107,6 +166,6 @@ void Player_Update(Player *p, const Map *map, float dt)
     p->pos.x = nx;
     p->pos.y = ny;
 
-    /* ---- 6. 落地后按地块决定下一步的冷却 ---- */
-    p->moveTimer = MOVE_TIME_NORMAL;
+    /* ---- 6. 按踩到的地块结算冷却与状态 ---- */
+    ApplyTileEffect(p, target);
 }
