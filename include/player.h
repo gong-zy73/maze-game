@@ -15,11 +15,16 @@
 #include "types.h"
 #include "map.h"
 
+/* 小人的血量。碰到怪物扣一格；扣完才判负。（趣味扩展，说明书未要求） */
+#define PLAYER_MAX_HP 3
+
 /* 小人状态 */
 typedef struct {
     Vec2i pos;          /* 当前所在格 */
     float  moveTimer;   /* 移动冷却计时器（秒），归零才能走下一格 */
     int    lavaHits;    /* 已踩熔岩次数，达到 2 判定失败 */
+    int    hp;          /* 剩余血量，PLAYER_MAX_HP 为满血 */
+    float  invincibleTimer; /* 被撞后的无敌时间，>0 时不再被判定抓到 */
     bool   dead;        /* 是否已失败 */
     bool   reachedGoal; /* 是否已到达终点 */
 } Player;

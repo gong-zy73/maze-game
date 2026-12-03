@@ -28,6 +28,8 @@ void Engine_InitWindow(void)
     /* g_screenW/H 可能已被 Engine_ResizeForMap 按地图尺寸预先算好 */
     InitWindow(g_screenW, g_screenH, GAME_TITLE);
     SetTargetFPS(60);
+    /* ESC 直接退出：截图里一直写着 ESC: quit，但之前根本没实现 */
+    SetExitKey(KEY_ESCAPE);
     g_windowReady = true;
 
     MZ_LOG_INFO( "[Engine] window initialized: %dx%d", g_screenW, g_screenH);

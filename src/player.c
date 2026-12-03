@@ -45,6 +45,8 @@ void Player_Init(Player *p, const Map *map, Vec2i start)
     p->pos          = start;
     p->moveTimer    = 0.0f;
     p->lavaHits     = 0;
+    p->hp           = PLAYER_MAX_HP;
+    p->invincibleTimer = 0.0f;
     p->dead         = false;
     p->reachedGoal  = false;
 }
@@ -61,6 +63,8 @@ void Player_Reset(Player *p)
 
     p->moveTimer   = 0.0f;
     p->lavaHits    = 0;
+    p->hp          = PLAYER_MAX_HP;
+    p->invincibleTimer = 0.0f;
     p->dead        = false;
     p->reachedGoal = false;
 }
@@ -141,6 +145,9 @@ void Player_Update(Player *p, const Map *map, float dt)
 
     /* 已经死掉或已经赢了，就不再处理输入，人物定在原地 */
     if (p->dead || p->reachedGoal) return;
+
+    /* 被怪物撞过之后的短暂无敌计时 */
+    if (p->invincibleTimer > 0.0f) p->invincibleTimer -= dt;
 
     /* ---- 1. 冷却计时器往前走 ---- */
     p->moveTimer -= dt;

@@ -170,6 +170,8 @@ static void SwitchToPlaying(Game *g)
 {
     g->state = GAME_STATE_PLAYING;
     g->monster.active = true;
+    /* 开局给玩家 2.5 秒反应时间，怪物先不动 */
+    g->monster.moveTimer = 2.5f;
     MZ_LOG_INFO( "[Game] state -> PLAYING");
 }
 
@@ -254,8 +256,26 @@ void Game_Update(Game *g)
            如果先判负就会出现"明明到门口却被怪吃掉"的情况。 */
         if (g->player.reachedGoal) {
             SwitchToWin(g);
-        } else if (g->player.dead || g->monster.caughtPlayer) {
+        } else if (g->player.dead) {
             SwitchToLose(g);
+        } else if (g->monster.caughtPlayer && g->player.invincibleTimer <= 0.0f) {
+            /* 被怪物撞到：扣一格血、送回起点、怪物退回出生点，
+               还有 1.5 秒无敌，不至于一秒内连撞两次直接死。 */
+            g->monster.caughtPlayer = false;
+            g->player.hp--;
+            MZ_LOG_INFO( "[Game] 被怪物撞到，剩余血量 %d", g->player.hp);
+
+            if (g->player.hp <= 0) {
+                g->player.dead = true;
+                SwitchToLose(g);
+            } else {
+                g->player.pos             = g->map.start;
+                g->player.moveTimer       = 0.0f;
+                g->player.invincibleTimer = 1.5f;
+                g->monster.pos            = FindMonsterSpawn(&g->map, g->map.start);
+                g->monster.moveTimer      = 3.0f;
+                g->hintDirty              = true;
+            }
         }
         break;
 
