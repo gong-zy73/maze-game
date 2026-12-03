@@ -1,0 +1,79 @@
+============================================================
+ 迷宫游戏项目 Git 提交记录
+ 导出时间: 2026-11-30 18:51:28
+ 仓库: 
+============================================================
+
+------------------------------------------------------------
+ 一、完整提交日志 (git log --stat)
+------------------------------------------------------------
+commit  2b0d32891542255d4220f02195dbac611f7999d1
+Author  Member A <memberA@maze-game.local>
+Date    2026-11-30 18:51:13
+Subject chore: 初始化工程骨架与模块接口契约
+
+ .gitignore                    |  25 ++++
+ assets/end.png                | Bin 0 -> 166 bytes
+ assets/grass.png              | Bin 0 -> 4186 bytes
+ assets/hint.png               | Bin 0 -> 203 bytes
+ assets/lava.png               | Bin 0 -> 4641 bytes
+ assets/maze_20x20.txt         |  21 ++++
+ assets/monster.png            | Bin 0 -> 345 bytes
+ assets/path.png               | Bin 0 -> 3499 bytes
+ assets/player.png             | Bin 0 -> 334 bytes
+ assets/start.png              | Bin 0 -> 166 bytes
+ assets/wall.png               | Bin 0 -> 200 bytes
+ build.bat                     |  60 ++++++++++
+ include/engine.h              |  80 +++++++++++++
+ include/game.h                |  54 +++++++++
+ include/log.h                 |  44 +++++++
+ include/map.h                 |  52 ++++++++
+ include/maze.h                |  19 +++
+ include/monster.h             |  34 ++++++
+ include/path.h                |  39 ++++++
+ include/player.h              |  39 ++++++
+ include/types.h               |  59 +++++++++
+ include/ui.h                  |  25 ++++
+ reference/reference_map.c     | 242 +++++++++++++++++++++++++++++++++++++
+ reference/reference_monster.c |  96 +++++++++++++++
+ reference/reference_path.c    | 162 +++++++++++++++++++++++++
+ reference/reference_player.c  | 122 +++++++++++++++++++
+ reference/reference_ui.c      |  93 ++++++++++++++
+ src/engine.c                  | 140 ++++++++++++++++++++++
+ src/game.c                    | 273 ++++++++++++++++++++++++++++++++++++++++++
+ src/main.c                    |  43 +++++++
+ src/stub_map.c                |  71 +++++++++++
+ src/stub_monster.c            |  34 ++++++
+ src/stub_path.c               |  35 ++++++
+ src/stub_player.c             |  42 +++++++
+ src/stub_ui.c                 |  40 +++++++
+ tools/build.sh                |  75 ++++++++++++
+ tools/gen_maze.py             | 107 +++++++++++++++++
+ tools/run_screenshot.sh       |  25 ++++
+ tools/run_selftest.sh         |  26 ++++
+ tools/screenshot.c            | 156 ++++++++++++++++++++++++
+ tools/selftest.c              | 226 ++++++++++++++++++++++++++++++++++
+ tools/verify.sh               |  39 ++++++
+ 42 files changed, 2598 insertions(+)
+
+
+------------------------------------------------------------
+ 二、简短列表 (git log --oneline)
+------------------------------------------------------------
+* 2b0d328 (HEAD -> master) chore: 初始化工程骨架与模块接口契约
+
+
+------------------------------------------------------------
+ 三、按作者统计
+------------------------------------------------------------
+     1	Member A <memberA@maze-game.local>
+
+------------------------------------------------------------
+ 四、提交类型分布
+------------------------------------------------------------
+      1 chore
+
+
+============================================================
+ 说明：每位同学的报告只需截取自己的提交记录段落即可。
+============================================================
