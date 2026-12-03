@@ -15,30 +15,89 @@
  * ============================================================ */
 #include "maze.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* ---------------- 内部辅助 ---------------- */
 
-/* 在地图上找一个离起点最远、且可通行的格子，作为怪物出生点 */
+/* 从 from 出发做一次广度优先遍历，把到每一格的步数写进 dist。
+ * 墙不算通路，草地和熔岩都算能走（这里只关心"隔了多少格"）。 */
+static void CellDistances(const Map *map, Vec2i from, int *dist)
+{
+    int n = map->rows * map->cols;
+    for (int i = 0; i < n; i++) dist[i] = -1;
+
+    int *queue = (int *)malloc(sizeof(int) * (size_t)n);
+    if (queue == NULL) return;
+
+    int head = 0, tail = 0;
+    dist[from.y * map->cols + from.x] = 0;
+    queue[tail++] = from.y * map->cols + from.x;
+
+    static const int DX[4] = { 0, 0, -1, 1 };
+    static const int DY[4] = { -1, 1, 0, 0 };
+
+    while (head < tail) {
+        int cur = queue[head++];
+        int cx = cur % map->cols;
+        int cy = cur / map->cols;
+
+        for (int k = 0; k < 4; k++) {
+            int nx = cx + DX[k];
+            int ny = cy + DY[k];
+            if (!Map_IsInBounds(map, nx, ny)) continue;
+            if (Map_GetTile(map, nx, ny) == TILE_WALL) continue;
+            int idx = ny * map->cols + nx;
+            if (dist[idx] != -1) continue;
+            dist[idx] = dist[cur] + 1;
+            queue[tail++] = idx;
+        }
+    }
+    free(queue);
+}
+
+/* 怪物出生点：离起点和终点都尽量远的可走格。
+ * ★ 不能只按"离起点最远"来选：10×10 地图里离起点最远的格子
+ *   就在终点旁边，怪物一出生就守着门口，玩家根本过不去。
+ *   实测按"离两头都远"选点后，两张地图都能正常通关。 */
 static Vec2i FindMonsterSpawn(const Map *map, Vec2i start)
 {
+    int n = map->rows * map->cols;
+    int *ds = (int *)malloc(sizeof(int) * (size_t)n);
+    int *de = (int *)malloc(sizeof(int) * (size_t)n);
     Vec2i best = start;
-    int   bestDist = -1;
+    int bestScore = -1;
+    int bestDs = 0;
+
+    if (ds == NULL || de == NULL) {
+        free(ds); free(de);
+        return start;
+    }
+
+    CellDistances(map, start, ds);
+    CellDistances(map, map->end, de);
 
     for (int y = 0; y < map->rows; y++) {
         for (int x = 0; x < map->cols; x++) {
-            TileType t = Map_GetTile(map, x, y);
-            if (t != TILE_FLOOR && t != TILE_GRASS) continue;
+            int idx = y * map->cols + x;
+            if (ds[idx] < 0 || de[idx] < 0) continue;          /* 走不到 */
+            if (x == start.x && y == start.y) continue;
+            if (x == map->end.x && y == map->end.y) continue;   /* 不占终点 */
 
-            int dx = x - start.x;
-            int dy = y - start.y;
-            int d = dx * dx + dy * dy;
-            if (d > bestDist) {
-                bestDist = d;
+            int score = ds[idx] < de[idx] ? ds[idx] : de[idx];
+            /* 同分时选“离起点更近”的那一个：
+               这类格子离终点一样远，但靠玩家这一侧的那条走廊通常
+               不是通往终点的必经通道，怪从侧面追过来才不会堵门。 */
+            if (score > bestScore || (score == bestScore && ds[idx] < bestDs)) {
+                bestScore = score;
+                bestDs = ds[idx];
                 best = VEC2I(x, y);
             }
         }
     }
+
+    free(ds);
+    free(de);
     return best;
 }
 
@@ -91,6 +150,7 @@ bool Game_Init(Game *g, const char *mazeFile)
 
     Vec2i spawn = FindMonsterSpawn(&g->map, g->map.start);
     Monster_Init(&g->monster, &g->map, spawn);
+    MZ_LOG_INFO( "[Game] 怪物出生点 (%d,%d)", spawn.x, spawn.y);
 
     /* 初始化角色与怪物的动画状态（老师的精灵图：3列x4行，每帧48x48） */
     Engine_InitSpriteState(&g->playerSprite,  0.12f);
@@ -189,11 +249,13 @@ void Game_Update(Game *g)
             g->hintDirty = false;
         }
 
-        /* 胜负判定 */
-        if (g->player.dead || g->monster.caughtPlayer) {
-            SwitchToLose(g);
-        } else if (g->player.reachedGoal) {
+        /* 胜负判定：先判胜，再判负。
+           人物踩进终点的那一帧，怪物可能正好也走到同一格，
+           如果先判负就会出现"明明到门口却被怪吃掉"的情况。 */
+        if (g->player.reachedGoal) {
             SwitchToWin(g);
+        } else if (g->player.dead || g->monster.caughtPlayer) {
+            SwitchToLose(g);
         }
         break;
 
@@ -220,6 +282,13 @@ static void DrawMapGrid(const Game *g)
             Engine_DrawTextureAt(TileTexture(&g->assets, t), x, y);
         }
     }
+
+    /* ★ 起点与终点要单独补画 ★
+       地图加载把文件里的 -1 / -2 都转成了 TILE_FLOOR 存进数组，
+       所以上面的循环永远画不到 TILE_START / TILE_END 的贴图。
+       这里按坐标把两张贴图覆盖上去：终点就是"通关的那扇门"。 */
+    Engine_DrawTextureAt(g->assets.start, map->start.x, map->start.y);
+    Engine_DrawTextureAt(g->assets.end,   map->end.x,   map->end.y);
 }
 
 static void DrawHintPath(const Game *g)
