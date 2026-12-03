@@ -166,6 +166,17 @@ void Player_Update(Player *p, const Map *map, float dt)
     p->pos.x = nx;
     p->pos.y = ny;
 
-    /* ---- 6. 按踩到的地块结算冷却与状态 ---- */
+    /* ---- 6. 终点判定：跟 map->end 比坐标，不能只看地块类型 ★★
+     * 地图加载时会把文件里的 -2（终点）转成普通地板存进数组，
+     * 只在 map->end 里留下坐标（见 map.h 的接口说明）。
+     * 所以这里必须用坐标比对，否则永远判不出胜利。            */
+    if (nx == map->end.x && ny == map->end.y) {
+        p->reachedGoal = true;
+        p->moveTimer   = MOVE_TIME_NORMAL;
+        MZ_LOG_INFO("[Player] 到达终点 (%d,%d)，判胜", nx, ny);
+        return;
+    }
+
+    /* ---- 7. 其余地块结算冷却与状态 ---- */
     ApplyTileEffect(p, target);
 }
