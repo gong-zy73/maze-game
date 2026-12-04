@@ -9,15 +9,16 @@
 
 ## 快速开始
 
-```bash
-# 在 MSYS2 UCRT64 终端中
-cd /c/Users/gongs/WorkBuddy/2026-11-30-18-28-57/maze-game
+当前仓库在 `C:\mingw64\数据结构文件夹\实践周\maze-game-C`（Windows + MinGW gcc + 预编译 raylib）。
 
-./tools/build.sh          # 编译
-./bin/maze_game.exe       # 运行
+```bat
+build_dev.bat                      :: B/D 模块还是桩时，用 reference 拼出可玩版本
+bin\maze_game_dev.exe assets\maze0.txt        :: 10x10
+bin\maze_game_dev.exe assets\maze_20x20.txt   :: 20x20（可通关版）
+run_tests.bat                      :: 玩家模块 14 项离线断言，期望 14 PASS
 ```
 
-Windows 用户也可以直接双击 `build.bat`。
+`build.bat` 是 A 原来按 MSYS2 UCRT64 写的，路径找 `C:\msys64`；本机没装 MSYS2 时会报错，用 `build_dev.bat` 即可。B、D 交了真实现之后，再回到 `build.bat` / 全 `src/` 编译。
 
 **首次使用请先阅读 → [docs/新手完全上手手册.md](docs/新手完全上手手册.md)**
 
@@ -49,6 +50,7 @@ Windows 用户也可以直接双击 `build.bat`。
 | `空格` | 开始游戏 |
 | `方向键` / `WASD` | 控制小人移动 |
 | `H` | 开/关路径提示 |
+| `G` | 随机生成一张同尺寸迷宫 |
 | `R` | 重新开始 |
 | `ESC` | 退出 |
 
@@ -56,9 +58,11 @@ Windows 用户也可以直接双击 `build.bat`。
 
 - 小人每次走一格，不能穿墙
 - 草地让移动速度降至 1/3
-- 熔岩第一次踩到不死，第二次踩到判定失败
-- 怪物每步沿朝你的最短路移动
-- 抵达终点胜利；被怪物抓到或踩两次熔岩则失败
+- 熔岩第一次踩到不死、但会停顿 1 秒；第二次踩到判定失败
+- 怪物每步沿朝你的最短路移动，速度 0.75 秒/格
+- 被怪物撞到扣 1 格血（共 3 条命），送回起点、怪物退回出生点、1.5 秒无敌；血扣完才失败
+- 抵达终点胜利；判胜优先于判负
+- 开局与 R 重开都有 2.5 秒缓冲，怪物先不动
 
 ---
 
@@ -93,7 +97,9 @@ maze-game/
 
 | 命令 | 作用 |
 |---|---|
-| `./tools/build.sh` | 一键编译（自动收集 `src/` 下所有 `.c`） |
+| `build_dev.bat` | 本机可用：B/D 仍是桩时拼 reference 实现，出 `bin\maze_game_dev.exe` |
+| `run_tests.bat` | 玩家模块 14 项离线断言（假键盘 + `-DMAZE_NO_RAYLIB`） |
+| `./tools/build.sh` | 一键编译（自动收集 `src/` 下所有 `.c`，需要 MSYS2 环境） |
 | `./tools/run_selftest.sh` | 运行 45 项逻辑断言（无需图形界面） |
 | `./tools/run_screenshot.sh [地图] [输出]` | 离屏渲染截图，用于检查画面 |
 | `./tools/verify.sh` | 全链路编译验证 |

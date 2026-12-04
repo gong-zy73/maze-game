@@ -1,79 +1,209 @@
 ============================================================
  迷宫游戏项目 Git 提交记录
- 导出时间: 2026-11-30 18:51:28
- 仓库: 
+ 导出时间: 2026-12-04 11:32:22
+ 分支: master（A 骨架基线） / feature/player（开发分支）
 ============================================================
 
-------------------------------------------------------------
- 一、完整提交日志 (git log --stat)
-------------------------------------------------------------
-commit  2b0d32891542255d4220f02195dbac611f7999d1
+一、完整提交日志（git log --stat）
+commit  d133059301f386f650afd0d55e932ec8679b1116
+Author  Member C <memberC@maze-game.local>
+Date    2026-12-04 10:54:14
+Subject chore(build): 增加 build_dev.bat，B/D仍是桩时也能编出可玩版本
+
+ build_dev.bat | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+
+commit  182b3c97bc7538519fe42687894f86f4721ecf3e
+Author  Member C <memberC@maze-game.local>
+Date    2026-12-04 10:54:14
+Subject fix(map): 20x20 换成可通关版本（原图另存 maze_20x20_original.txt 留档）
+
+ assets/maze_20x20.txt          |  8 ++++----
+ assets/maze_20x20_original.txt | 21 +++++++++++++++++++++
+ 2 files changed, 25 insertions(+), 4 deletions(-)
+
+commit  9bae631bcb6b5ed972230b6b335704b175f46a59
+Author  Member C <memberC@maze-game.local>
+Date    2026-12-04 10:54:14
+Subject fix(map-ref): 随机生成改用时间种子，每按一次G都是新图
+
+ reference/reference_map.c | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+commit  b463b163f5b9b9df592102ce99a834d0a5633525
+Author  Member C <memberC@maze-game.local>
+Date    2026-12-04 10:54:13
+Subject feat(game): G键随机生成迷宫（进阶3b），HUD补按键提示
+
+ src/game.c    | 48 +++++++++++++++++++++++++++++++++++++++++++++++-
+ src/stub_ui.c |  2 +-
+ 2 files changed, 48 insertions(+), 2 deletions(-)
+
+commit  8f6be9f54b7bb033d605d1e75d224c88864accc8
+Author  Member C <memberC@maze-game.local>
+Date    2026-12-04 10:54:13
+Subject fix(player): 熔岩停顿改为1秒（原来比平地还快，与说明书代价1000矛盾），补离线测试进仓库
+
+ run_tests.bat       |  18 ++++++++
+ src/player.c        |   6 ++-
+ tests/fake_input.c  |  10 +++++
+ tests/player_unit.c | 124 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 156 insertions(+), 2 deletions(-)
+
+commit  4b844427644041a0f4d88634fd364a1e27cf71c6
+Author  Member C <memberC@maze-game.local>
+Date    2026-12-04 10:29:04
+Subject fix(game): R 重开时也给怪物 2.5 秒缓冲，避免一重开就被贴脸
+
+ src/game.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+commit  d220d5ce216001bc24e665adcd0afbb479153ccd
+Author  Member C <memberC@maze-game.local>
+Date    2026-12-04 00:10:52
+Subject fix(map): 20x20 原图熔岩堵死主线，补一条不踩熔岩的通道（maze_20x20_v2）
+
+ assets/maze_20x20_v2.txt                           |  21 +++++++++++++
+ evidence/测试截图/修复后_20x20_可通关路线.png      | Bin 0 -> 476627 bytes
+ .../测试截图/修复后_起点终点与怪物位置_10x10.png   | Bin 0 -> 180236 bytes
+ .../测试截图/修复后_起点终点与怪物位置_20x20.png   | Bin 0 -> 443669 bytes
+ evidence/测试截图/试跑_游戏画面_10x10.png          | Bin 0 -> 149974 bytes
+ evidence/测试记录/20x20地图熔岩问题诊断.txt        |  32 +++++++++++++++++++
+ evidence/测试记录/player模块测试结果.txt           |  35 +++++++++++++++++++++
+ 7 files changed, 88 insertions(+)
+
+commit  236180e3ab4c2c82971add1959d04eba0e461dcf
+Author  Member C <memberC@maze-game.local>
+Date    2026-12-04 00:03:48
+Subject fix(game): 怪物减速到0.75s/格、开局缓冲2.5s、被撞扣血3条命、ESC退出
+
+ include/player.h              |  5 +++++
+ reference/reference_monster.c |  6 ++++--
+ src/engine.c                  |  2 ++
+ src/game.c                    | 22 +++++++++++++++++++++-
+ src/player.c                  |  7 +++++++
+ src/stub_ui.c                 | 10 +++++++++-
+ 6 files changed, 48 insertions(+), 4 deletions(-)
+
+commit  3a1498fbcbd978d05b6e6e506ca35fbcd52a6370
+Author  Member C <memberC@maze-game.local>
+Date    2026-12-03 23:54:30
+Subject fix(game): 补画起点终点贴图、怪物出生点避开终点并留出可通关距离
+
+ src/game.c | 97 +++++++++++++++++++++++++++++++++++++++++++++++++++++---------
+ 1 file changed, 83 insertions(+), 14 deletions(-)
+
+commit  808c016c34cab1d0d7b82b03d9e02475d7e1839c
+Author  Member C <memberC@maze-game.local>
+Date    2026-12-03 22:37:08
+Subject fix(player): 终点判定改为坐标比对（地图加载会把 -2 转成地板）
+
+ src/player.c | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
+
+commit  557ebfd1fe2aca81a4dfbbb857cfdd1332a22fbf
+Author  Member C <memberC@maze-game.local>
+Date    2026-12-03 22:06:37
+Subject feat(player): 增加草地减速、熔岩累计判负与终点判定
+
+ src/player.c | 65 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++---
+ 1 file changed, 62 insertions(+), 3 deletions(-)
+
+commit  a52f97be030d222cd83e0ea6163b704114b639fd
+Author  Member C <memberC@maze-game.local>
+Date    2026-12-03 22:06:05
+Subject feat(player): 实现小人初始化、方向键移动与墙体碰撞
+
+ src/player.c      | 112 ++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/stub_player.c |  42 --------------------
+ 2 files changed, 112 insertions(+), 42 deletions(-)
+
+commit  a2878394ec3892395fffba7369d3ec92f1e30db6
 Author  Member A <memberA@maze-game.local>
-Date    2026-11-30 18:51:13
-Subject chore: 初始化工程骨架与模块接口契约
+Date    2026-12-03 21:49:12
+Subject chore: 导入 A 提供的工程骨架（基线）
 
- .gitignore                    |  25 ++++
- assets/end.png                | Bin 0 -> 166 bytes
- assets/grass.png              | Bin 0 -> 4186 bytes
- assets/hint.png               | Bin 0 -> 203 bytes
- assets/lava.png               | Bin 0 -> 4641 bytes
- assets/maze_20x20.txt         |  21 ++++
- assets/monster.png            | Bin 0 -> 345 bytes
- assets/path.png               | Bin 0 -> 3499 bytes
- assets/player.png             | Bin 0 -> 334 bytes
- assets/start.png              | Bin 0 -> 166 bytes
- assets/wall.png               | Bin 0 -> 200 bytes
- build.bat                     |  60 ++++++++++
- include/engine.h              |  80 +++++++++++++
- include/game.h                |  54 +++++++++
- include/log.h                 |  44 +++++++
- include/map.h                 |  52 ++++++++
- include/maze.h                |  19 +++
- include/monster.h             |  34 ++++++
- include/path.h                |  39 ++++++
- include/player.h              |  39 ++++++
- include/types.h               |  59 +++++++++
- include/ui.h                  |  25 ++++
- reference/reference_map.c     | 242 +++++++++++++++++++++++++++++++++++++
- reference/reference_monster.c |  96 +++++++++++++++
- reference/reference_path.c    | 162 +++++++++++++++++++++++++
- reference/reference_player.c  | 122 +++++++++++++++++++
- reference/reference_ui.c      |  93 ++++++++++++++
- src/engine.c                  | 140 ++++++++++++++++++++++
- src/game.c                    | 273 ++++++++++++++++++++++++++++++++++++++++++
- src/main.c                    |  43 +++++++
- src/stub_map.c                |  71 +++++++++++
- src/stub_monster.c            |  34 ++++++
- src/stub_path.c               |  35 ++++++
- src/stub_player.c             |  42 +++++++
- src/stub_ui.c                 |  40 +++++++
- tools/build.sh                |  75 ++++++++++++
- tools/gen_maze.py             | 107 +++++++++++++++++
- tools/run_screenshot.sh       |  25 ++++
- tools/run_selftest.sh         |  26 ++++
- tools/screenshot.c            | 156 ++++++++++++++++++++++++
- tools/selftest.c              | 226 ++++++++++++++++++++++++++++++++++
- tools/verify.sh               |  39 ++++++
- 42 files changed, 2598 insertions(+)
+ .gitignore                      |  25 ++
+ README.md                       | 161 ++++++++++
+ assets/character.png            | Bin 0 -> 10973 bytes
+ assets/end.png                  | Bin 0 -> 5899 bytes
+ assets/floor.png                | Bin 0 -> 4442 bytes
+ assets/grass.png                | Bin 0 -> 4005 bytes
+ assets/lava.png                 | Bin 0 -> 3901 bytes
+ assets/maze0.txt                |  11 +
+ assets/maze_20x20.txt           |  21 ++
+ assets/slime.png                | Bin 0 -> 5228 bytes
+ assets/start.png                | Bin 0 -> 4487 bytes
+ assets/wall.png                 | Bin 0 -> 3014 bytes
+ build.bat                       |  60 ++++
+ docs/git_log.txt                |  79 +++++
+ docs/成员A任务手册.md           | 373 +++++++++++++++++++++
+ docs/新手完全上手手册.md        | 694 ++++++++++++++++++++++++++++++++++++++++
+ docs/游戏画面预览.png           | Bin 0 -> 272758 bytes
+ docs/画面预览_20x20.png         | Bin 0 -> 442930 bytes
+ docs/画面预览_老师原版10x10.png | Bin 0 -> 179305 bytes
+ include/engine.h                | 117 +++++++
+ include/game.h                  |  56 ++++
+ include/log.h                   |  44 +++
+ include/map.h                   |  70 ++++
+ include/maze.h                  |  19 ++
+ include/monster.h               |  34 ++
+ include/path.h                  |  39 +++
+ include/player.h                |  39 +++
+ include/types.h                 |  95 ++++++
+ include/ui.h                    |  25 ++
+ reference/reference_map.c       | 274 ++++++++++++++++
+ reference/reference_monster.c   |  96 ++++++
+ reference/reference_path.c      | 161 ++++++++++
+ reference/reference_player.c    | 122 +++++++
+ reference/reference_ui.c        |  93 ++++++
+ src/engine.c                    | 240 ++++++++++++++
+ src/game.c                      | 313 ++++++++++++++++++
+ src/main.c                      |  46 +++
+ src/stub_map.c                  |  71 ++++
+ src/stub_monster.c              |  34 ++
+ src/stub_path.c                 |  35 ++
+ src/stub_player.c               |  42 +++
+ src/stub_ui.c                   |  40 +++
+ tools/build.sh                  |  75 +++++
+ tools/gen_maze.py               | 136 ++++++++
+ tools/git_log_export.sh         |  89 ++++++
+ tools/run_screenshot.sh         |  32 ++
+ tools/run_selftest.sh           |  26 ++
+ tools/screenshot.c              | 172 ++++++++++
+ tools/selftest.c                | 288 +++++++++++++++++
+ tools/verify.sh                 |  39 +++
+ 50 files changed, 4386 insertions(+)
 
 
-------------------------------------------------------------
- 二、简短列表 (git log --oneline)
-------------------------------------------------------------
-* 2b0d328 (HEAD -> master) chore: 初始化工程骨架与模块接口契约
+二、提交图（git log --oneline --decorate --graph --all）
+* d133059 (HEAD -> feature/player) chore(build): 增加 build_dev.bat，B/D仍是桩时也能编出可玩版本
+* 182b3c9 fix(map): 20x20 换成可通关版本（原图另存 maze_20x20_original.txt 留档）
+* 9bae631 fix(map-ref): 随机生成改用时间种子，每按一次G都是新图
+* b463b16 feat(game): G键随机生成迷宫（进阶3b），HUD补按键提示
+* 8f6be9f fix(player): 熔岩停顿改为1秒（原来比平地还快，与说明书代价1000矛盾），补离线测试进仓库
+* 4b84442 fix(game): R 重开时也给怪物 2.5 秒缓冲，避免一重开就被贴脸
+* d220d5c fix(map): 20x20 原图熔岩堵死主线，补一条不踩熔岩的通道（maze_20x20_v2）
+* 236180e fix(game): 怪物减速到0.75s/格、开局缓冲2.5s、被撞扣血3条命、ESC退出
+* 3a1498f fix(game): 补画起点终点贴图、怪物出生点避开终点并留出可通关距离
+* 808c016 fix(player): 终点判定改为坐标比对（地图加载会把 -2 转成地板）
+* 557ebfd feat(player): 增加草地减速、熔岩累计判负与终点判定
+* a52f97b feat(player): 实现小人初始化、方向键移动与墙体碰撞
+* a287839 (master) chore: 导入 A 提供的工程骨架（基线）
 
-
-------------------------------------------------------------
- 三、按作者统计
-------------------------------------------------------------
+三、按作者统计
+    12	Member C <memberC@maze-game.local>
      1	Member A <memberA@maze-game.local>
 
-------------------------------------------------------------
- 四、提交类型分布
-------------------------------------------------------------
-      1 chore
+四、提交类型分布
+   3 fix(game)
+   2 feat(player)
+   2 fix(map)
+   2 fix(player)
+   1 chore
+   1 chore(build)
+   1 feat(game)
+   1 fix(map-ref)
 
+注：每位同学的报告只需截取自己的提交段落。
 
-============================================================
- 说明：每位同学的报告只需截取自己的提交记录段落即可。
-============================================================
