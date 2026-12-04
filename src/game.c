@@ -187,6 +187,46 @@ static void SwitchToLose(Game *g)
     MZ_LOG_INFO( "[Game] state -> LOSE (steps=%d)", g->stepCount);
 }
 
+/* ------------------------------------------------------------
+ * G 键：随机生成一张同尺寸迷宫（进阶任务 3b）
+ *
+ * 做法：先生成到一个临时 Map，成功后再替换旧地图。
+ * 这样生成失败时旧地图还在，不会把游戏搞成黑屏。
+ * 生成后重新摆人、摆怪、清路径提示，直接进入可玩状态。
+ * ------------------------------------------------------------ */
+static bool LoadRandomMap(Game *g)
+{
+    Map fresh;
+    memset(&fresh, 0, sizeof(fresh));
+
+    if (!Map_GenerateRandom(&fresh, g->map.cols, g->map.rows)) {
+        MZ_LOG_ERR( "[Game] 随机生成失败，继续用当前地图");
+        return false;
+    }
+
+    Map_Free(&g->map);
+    g->map = fresh;
+
+    Player_Reset(&g->player);
+    g->player.pos = g->map.start;
+
+    Monster_Reset(&g->monster);
+    g->monster.pos       = FindMonsterSpawn(&g->map, g->map.start);
+    g->monster.active    = true;
+    g->monster.moveTimer = 2.5f;
+
+    Path_Clear(&g->hintPath);
+    g->hintDirty = true;
+    g->stepCount = 0;
+    g->state     = GAME_STATE_PLAYING;
+
+    MZ_LOG_INFO( "[Game] 随机地图就绪 %dx%d, start=(%d,%d) end=(%d,%d)",
+             g->map.cols, g->map.rows,
+             g->map.start.x, g->map.start.y,
+             g->map.end.x, g->map.end.y);
+    return true;
+}
+
 /* ---------------- 更新 ---------------- */
 void Game_Update(Game *g)
 {
@@ -201,7 +241,11 @@ void Game_Update(Game *g)
         break;
 
     case GAME_STATE_PLAYING:
-        /* 输入：H 切换路径提示 */
+        /* 输入：G 生成新随机迷宫，H 切换路径提示 */
+        if (IsKeyPressed(KEY_G)) {
+            LoadRandomMap(g);
+            break;
+        }
         if (IsKeyPressed(KEY_H)) {
             g->hintVisible = !g->hintVisible;
             g->hintDirty   = true;
@@ -283,6 +327,8 @@ void Game_Update(Game *g)
     case GAME_STATE_LOSE:
         if (IsKeyPressed(KEY_R)) {
             Game_Restart(g);
+        } else if (IsKeyPressed(KEY_G)) {
+            LoadRandomMap(g);
         }
         break;
 

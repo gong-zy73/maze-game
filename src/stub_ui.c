@@ -26,7 +26,7 @@ void UI_DrawHUD(const Map *map, const Player *p, const Monster *m, bool hintOn)
     snprintf(hp, sizeof(hp), "HP %d/%d", p->hp, PLAYER_MAX_HP);
     DrawText(hp, 20, 18, 24, p->hp > 1 ? GREEN : RED);
     DrawText(hintOn ? "HINT: ON" : "HINT: OFF", 780, 20, 20, GRAY);
-    DrawText("R restart   ESC quit", 20, 48, 18, (Color){ 150, 158, 172, 255 });
+    DrawText("G random map   R restart   ESC quit", 20, 48, 18, (Color){ 150, 158, 172, 255 });
 }
 
 void UI_DrawWinScreen(const Player *p)
