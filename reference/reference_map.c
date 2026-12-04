@@ -11,6 +11,7 @@
  * ============================================================ */
 #include "maze.h"
 #include "log.h"
+#include <time.h>   /* 随机生成用时间做种子 */
 
 /* ------------------------------------------------------------
  * 1. Map_LoadFromFile —— 从 txt 读取迷宫
@@ -260,7 +261,9 @@ bool Map_GenerateRandom(Map *map, int cols, int rows)
     }
 
     /* 递归分割生成内部迷宫 */
-    unsigned rng = 0x9E3779B9u;   /* 固定种子，方便复现；想每次不同可换成 time(NULL) */
+    /* 用时间做种子：每按一次 G 都能看到不同的迷宫。
+       如果报告里需要"固定种子复现"，把这一行换回 0x9E3779B9u 即可。 */
+    unsigned rng = (unsigned)time(NULL);
     DivideRegion(map, 1, 1, cols - 2, rows - 2, &rng);
 
     /* 起点(1,1)、终点(cols-2, rows-2) */
