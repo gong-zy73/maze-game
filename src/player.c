@@ -28,8 +28,10 @@
 /* 草地上的冷却：普通地面的 3 倍，也就是"速度降到三分之一" */
 #define MOVE_TIME_GRASS (MOVE_TIME_NORMAL * 3.0f)
 
-/* 第一次踩熔岩后的惩罚停顿：普通冷却的 2 倍 */
-#define MOVE_TIME_LAVA (MOVE_TIME_NORMAL * 2.0f)
+/* 踩进熔岩后的惩罚停顿：1 秒，约等于普通地面的 7 倍。
+   说明书里熔岩的行走代价是 1000（最贵的地块），原来只给 2 倍停顿
+   会出现"熔岩比平地走得还快"的矛盾，答辩容易被问。 */
+#define MOVE_TIME_LAVA 1.0f
 
 /* 踩几次熔岩判定失败（说明书要求：第一次不死，第二次失败） */
 #define LAVA_LIMIT 2
