@@ -384,6 +384,8 @@ void Game_Restart(Game *g)
     Monster_Reset(&g->monster);
     g->monster.pos = FindMonsterSpawn(&g->map, g->map.start);
     g->monster.active = true;
+    /* 重开时同样给 2.5 秒缓冲，不然一按 R 怪物立刻贴脸 */
+    g->monster.moveTimer = 2.5f;
 
     Path_Clear(&g->hintPath);
     g->hintDirty   = true;
