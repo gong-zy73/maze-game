@@ -1,0 +1,25 @@
+# 编译产物
+build/
+build_test/
+bin/
+*.o
+*.obj
+*.exe
+*.dll
+*.a
+*.lib
+
+# 截图输出（自检脚本产生）
+build_test/*.png
+
+# IDE
+.vscode/
+.idea/
+*.user
+
+# 系统
+Thumbs.db
+.DS_Store
+
+# ★ 注意：assets/ 下的 .txt 地图和 .png 贴图必须提交！
+#          它们是游戏运行的必要资源，不属于编译产物。
