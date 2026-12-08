@@ -1,78 +1,133 @@
 ============================================================
- 迷宫游戏项目 Git 提交记录
- 导出时间: 2026-11-30 18:51:28
- 仓库: 
+ 迷宫游戏项目 Git 提交记录（真实仓库导出）
+ 导出时间: 2026-12-08 21:52:29
+ 仓库: https://github.com/gong-zy73/maze-game
 ============================================================
 
 ------------------------------------------------------------
  一、完整提交日志 (git log --stat)
 ------------------------------------------------------------
-commit  2b0d32891542255d4220f02195dbac611f7999d1
-Author  Member A <memberA@maze-game.local>
-Date    2026-11-30 18:51:13
-Subject chore: 初始化工程骨架与模块接口契约
+commit  8fd1584267d77a36f7715d09288640c8e82b32d2
+Author  XiYingZhe19 <2084580085@qq.com>
+Date    2026-12-08 21:51:23
 
- .gitignore                    |  25 ++++
- assets/end.png                | Bin 0 -> 166 bytes
- assets/grass.png              | Bin 0 -> 4186 bytes
- assets/hint.png               | Bin 0 -> 203 bytes
- assets/lava.png               | Bin 0 -> 4641 bytes
- assets/maze_20x20.txt         |  21 ++++
- assets/monster.png            | Bin 0 -> 345 bytes
- assets/path.png               | Bin 0 -> 3499 bytes
- assets/player.png             | Bin 0 -> 334 bytes
- assets/start.png              | Bin 0 -> 166 bytes
- assets/wall.png               | Bin 0 -> 200 bytes
- build.bat                     |  60 ++++++++++
- include/engine.h              |  80 +++++++++++++
- include/game.h                |  54 +++++++++
- include/log.h                 |  44 +++++++
- include/map.h                 |  52 ++++++++
- include/maze.h                |  19 +++
- include/monster.h             |  34 ++++++
- include/path.h                |  39 ++++++
- include/player.h              |  39 ++++++
- include/types.h               |  59 +++++++++
- include/ui.h                  |  25 ++++
- reference/reference_map.c     | 242 +++++++++++++++++++++++++++++++++++++
- reference/reference_monster.c |  96 +++++++++++++++
- reference/reference_path.c    | 162 +++++++++++++++++++++++++
- reference/reference_player.c  | 122 +++++++++++++++++++
- reference/reference_ui.c      |  93 ++++++++++++++
- src/engine.c                  | 140 ++++++++++++++++++++++
- src/game.c                    | 273 ++++++++++++++++++++++++++++++++++++++++++
- src/main.c                    |  43 +++++++
- src/stub_map.c                |  71 +++++++++++
- src/stub_monster.c            |  34 ++++++
- src/stub_path.c               |  35 ++++++
- src/stub_player.c             |  42 +++++++
- src/stub_ui.c                 |  40 +++++++
- tools/build.sh                |  75 ++++++++++++
- tools/gen_maze.py             | 107 +++++++++++++++++
- tools/run_screenshot.sh       |  25 ++++
- tools/run_selftest.sh         |  26 ++++
- tools/screenshot.c            | 156 ++++++++++++++++++++++++
- tools/selftest.c              | 226 ++++++++++++++++++++++++++++++++++
- tools/verify.sh               |  39 ++++++
- 42 files changed, 2598 insertions(+)
+    refactor: 移除寻路模块占位 stub_path.c，改由 path.c 实现 (B)
 
+ src/stub_path.c                | 35 -----------------------------------
+
+ 1 files changed, 0 insertions(+), 35 deletions(-)
+
+commit  9497c7b4627547fd51433dc6833dfa224c94a4b9
+Author  XiYingZhe19 <2084580085@qq.com>
+Date    2026-12-08 21:50:53
+
+    refactor: 移除地图模块占位 stub_map.c，改由 map.c 实现 (B)
+
+ src/stub_map.c                 | 71 ------------------------------------------------------------
+
+ 1 files changed, 0 insertions(+), 71 deletions(-)
+
+commit  9ade1e0f7c1775f0aab46d607fe807630b4b48bc
+Author  XiYingZhe19 <2084580085@qq.com>
+Date    2026-12-08 21:47:47
+
+    feat(path): 实现 Dijkstra 带权最短路算法 (B)
+
+ src/path.c                     | 161 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+ 1 files changed, 161 insertions(+), 0 deletions(-)
+
+commit  9d3681eb62dbf709782a88efc7473b4b5081382b
+Author  XiYingZhe19 <2084580085@qq.com>
+Date    2026-12-08 21:47:23
+
+    feat(map): 实现迷宫文件加载与随机生成 (B)
+
+ src/map.c                      | 228 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+ 1 files changed, 228 insertions(+), 0 deletions(-)
+
+commit  c3414147b89bc3b82ffc304287ea6441cebcf4c3
+Author  gong <1206436302@qq.com>
+Date    2026-12-07 22:30:37
+
+    first commit
+
+ .gitignore                     | 25 +++++++++++++++++++++++++
+ README.md                      | 161 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ assets/character.png           | 0 
+ assets/end.png                 | 0 
+ assets/floor.png               | 0 
+ assets/grass.png               | 0 
+ assets/lava.png                | 0 
+ assets/maze0.txt               | 11 +++++++++++
+ assets/maze_20x20.txt          | 21 +++++++++++++++++++++
+ assets/slime.png               | 0 
+ assets/start.png               | 0 
+ assets/wall.png                | 0 
+ build.bat                      | 60 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/git_log.txt               | 79 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/成员A任务手册.md                | 373 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/新手完全上手手册.md               | 694 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/游戏画面预览.png                | 0 
+ docs/画面预览_20x20.png            | 0 
+ docs/画面预览_老师原版10x10.png        | 0 
+ include/engine.h               | 117 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ include/game.h                 | 56 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ include/log.h                  | 44 ++++++++++++++++++++++++++++++++++++++++++++
+ include/map.h                  | 70 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ include/maze.h                 | 19 +++++++++++++++++++
+ include/monster.h              | 34 ++++++++++++++++++++++++++++++++++
+ include/path.h                 | 39 +++++++++++++++++++++++++++++++++++++++
+ include/player.h               | 39 +++++++++++++++++++++++++++++++++++++++
+ include/types.h                | 95 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ include/ui.h                   | 25 +++++++++++++++++++++++++
+ reference/reference_map.c      | 274 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ reference/reference_monster.c  | 96 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ reference/reference_path.c     | 161 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ reference/reference_player.c   | 122 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ reference/reference_ui.c       | 93 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/engine.c                   | 240 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/game.c                     | 313 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/main.c                     | 46 ++++++++++++++++++++++++++++++++++++++++++++++
+ src/stub_map.c                 | 71 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/stub_monster.c             | 34 ++++++++++++++++++++++++++++++++++
+ src/stub_path.c                | 35 +++++++++++++++++++++++++++++++++++
+ src/stub_player.c              | 42 ++++++++++++++++++++++++++++++++++++++++++
+ src/stub_ui.c                  | 40 ++++++++++++++++++++++++++++++++++++++++
+ tools/build.sh                 | 75 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tools/gen_maze.py              | 136 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tools/git_log_export.sh        | 89 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tools/run_screenshot.sh        | 32 ++++++++++++++++++++++++++++++++
+ tools/run_selftest.sh          | 26 ++++++++++++++++++++++++++
+ tools/screenshot.c             | 172 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tools/selftest.c               | 288 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tools/verify.sh                | 39 +++++++++++++++++++++++++++++++++++++++
+
+ 50 files changed, 4386 insertions(+), 0 deletions(-)
 
 ------------------------------------------------------------
  二、简短列表 (git log --oneline)
 ------------------------------------------------------------
-* 2b0d328 (HEAD -> master) chore: 初始化工程骨架与模块接口契约
-
+* 8fd1584 refactor: 移除寻路模块占位 stub_path.c，改由 path.c 实现 (B)
+* 9497c7b refactor: 移除地图模块占位 stub_map.c，改由 map.c 实现 (B)
+* 9ade1e0 feat(path): 实现 Dijkstra 带权最短路算法 (B)
+* 9d3681e feat(map): 实现迷宫文件加载与随机生成 (B)
+* c341414 first commit
 
 ------------------------------------------------------------
- 三、按作者统计
+ 三、按作者统计 (git shortlog -sn)
 ------------------------------------------------------------
-     1	Member A <memberA@maze-game.local>
+     1	gong
+     4	XiYingZhe19
 
 ------------------------------------------------------------
  四、提交类型分布
 ------------------------------------------------------------
-      1 chore
-
+     1	first commit
+     1	feat(map)
+     2	refactor
+     1	feat(path)
 
 ============================================================
  说明：每位同学的报告只需截取自己的提交记录段落即可。
