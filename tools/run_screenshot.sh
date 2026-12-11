@@ -1,32 +1,44 @@
 #!/usr/bin/env bash
 # ============================================================
-#  tools/run_screenshot.sh —— 离屏渲染验证，输出 PNG
+#  tools/run_screenshot.sh —— 离屏渲染截图（成员D）
 #
-#  用法：
-#    ./tools/run_screenshot.sh                        默认截图 20x20 地图
-#    ./tools/run_screenshot.sh assets/maze0.txt        截图老师原版 10x10 地图
-#    ./tools/run_screenshot.sh <地图> <输出路径>
+#  产出 build_test/ 下的 PNG：开始界面 / HUD / 路径提示 / 胜利 / 失败
+#  用法：./tools/run_screenshot.sh [输出目录]
 # ============================================================
 set -e
 cd "$(dirname "$0")/.."
 
-PREFIX="/ucrt64"
-[ -d /mingw64 ] && [ ! -d "$PREFIX" ] && PREFIX="/mingw64"
-export PATH="$PREFIX/bin:/usr/bin:/bin"
+OUT="${1:-build_test}"
+CXX="${CXX:-g++}"
+RAYLIB_INC="-Isdk"
+RAYLIB_LIB="sdk/libraylib.a"
+if [ ! -f "sdk/raylib.h" ]; then
+    PREFIX=""
+    for cand in /ucrt64 /mingw64; do
+        [ -f "$cand/bin/g++.exe" ] && { PREFIX="$cand"; break; }
+    done
+    [ -n "$PREFIX" ] && export PATH="$PREFIX/bin:$PATH"
+    RAYLIB_INC="-I$PREFIX/include"
+    RAYLIB_LIB="-L$PREFIX/lib -lraylib"
+fi
 
-MAZE="${1:-assets/maze_20x20.txt}"
-OUT="${2:-build_test/screenshot.png}"
+mkdir -p bin "$OUT"
 
-mkdir -p build_test
+if [ -f "src/map.cpp" ] && [ -f "src/path.cpp" ]; then
+    MAPSRC="src/map.cpp src/path.cpp"
+else
+    MAPSRC="reference/reference_map.cpp reference/reference_path.cpp"
+fi
 
-gcc -std=c11 -Wall -Wextra -O2 \
-    -Iinclude \
-    tools/screenshot.c \
-    src/engine.c \
-    build_test/map.c build_test/path.c build_test/player.c build_test/monster.c \
-    -o build_test/screenshot.exe \
-    -L"$PREFIX/lib" -lraylib -lopengl32 -lgdi32 -lwinmm -lm
+echo "编译截图工具..."
+# shellcheck disable=SC2086
+"$CXX" -std=gnu++17 -Wall -Wextra -O2 \
+    -Iinclude $RAYLIB_INC \
+    tools/d_screenshot.cpp src/engine.cpp src/ui.cpp src/monster.cpp src/random_maze.cpp src/cell_maze.cpp $MAPSRC \
+    -o bin/d_screenshot.exe \
+    $RAYLIB_LIB -lopengl32 -lgdi32 -lwinmm -lpthread
 
-cp -f "$PREFIX/bin/libraylib.dll" build_test/ 2>/dev/null || true
+[ -f "sdk/glfw3.dll" ] && cp -f sdk/glfw3.dll bin/ 2>/dev/null || true
 
-./build_test/screenshot.exe "$MAZE" "$OUT"
+echo "渲染截图..."
+./bin/d_screenshot.exe "$OUT"
