@@ -18,7 +18,7 @@
 void UI_DrawStartScreen(void)
 {
     /* 半透明黑底，把游戏盖住 */
-    DrawRectangle(0, 0, Engine_GetScreenW(), Engine_GetScreenH(), (Color){ 20, 24, 34, 255 });
+    DrawRectangle(0, 0, Engine_GetScreenW(), Engine_GetScreenH(), Color{ 20, 24, 34, 255 });
 
     DrawText("MAZE GAME", Engine_GetScreenW() / 2 - 155, 200, 60, RAYWHITE);
     DrawText("迷宫游戏", Engine_GetScreenW() / 2 - 80, 270, 30, GOLD);
@@ -30,7 +30,7 @@ void UI_DrawStartScreen(void)
     DrawText("Restart: R", Engine_GetScreenW() / 2 - 40, 480, 20, GRAY);
 
     DrawText("Made by Software Engineering - Group 4",
-             Engine_GetScreenW() / 2 - 145, 600, 18, (Color){ 120, 130, 150, 255 });
+             Engine_GetScreenW() / 2 - 145, 600, 18, Color{ 120, 130, 150, 255 });
 }
 
 /* ------------------------------------------------------------
@@ -42,7 +42,7 @@ void UI_DrawHUD(const Map *map, const Player *p, const Monster *m, bool hintOn)
     (void)m;
 
     /* 顶部信息条 */
-    DrawRectangle(0, 0, Engine_GetScreenW(), 60, (Color){ 18, 20, 28, 255 });
+    DrawRectangle(0, 0, Engine_GetScreenW(), 60, Color{ 18, 20, 28, 255 });
 
     char buf[128];
 
@@ -53,9 +53,9 @@ void UI_DrawHUD(const Map *map, const Player *p, const Monster *m, bool hintOn)
     DrawText(buf, 200, 20, 22, hintOn ? GOLD : GRAY);
 
     snprintf(buf, sizeof(buf), "Goal: (%d,%d)", p->pos.x, p->pos.y);
-    DrawText(buf, 420, 20, 22, (Color){ 160, 170, 190, 255 });
+    DrawText(buf, 420, 20, 22, Color{ 160, 170, 190, 255 });
 
-    DrawText("H: hint   R: restart   ESC: quit", 640, 22, 18, (Color){ 110, 120, 140, 255 });
+    DrawText("H: hint   R: restart   ESC: quit", 640, 22, 18, Color{ 110, 120, 140, 255 });
 }
 
 /* ------------------------------------------------------------
@@ -63,7 +63,7 @@ void UI_DrawHUD(const Map *map, const Player *p, const Monster *m, bool hintOn)
  * ------------------------------------------------------------ */
 void UI_DrawWinScreen(const Player *p)
 {
-    DrawRectangle(0, 0, Engine_GetScreenW(), Engine_GetScreenH(), (Color){ 0, 0, 0, 190 });
+    DrawRectangle(0, 0, Engine_GetScreenW(), Engine_GetScreenH(), Color{ 0, 0, 0, 190 });
 
     DrawText("YOU WIN!", Engine_GetScreenW() / 2 - 140, 280, 60, GREEN);
     DrawText("恭喜通关！", Engine_GetScreenW() / 2 - 80, 350, 30, RAYWHITE);
@@ -80,7 +80,7 @@ void UI_DrawWinScreen(const Player *p)
  * ------------------------------------------------------------ */
 void UI_DrawLoseScreen(const Player *p)
 {
-    DrawRectangle(0, 0, Engine_GetScreenW(), Engine_GetScreenH(), (Color){ 40, 0, 0, 190 });
+    DrawRectangle(0, 0, Engine_GetScreenW(), Engine_GetScreenH(), Color{ 40, 0, 0, 190 });
 
     DrawText("GAME OVER", Engine_GetScreenW() / 2 - 150, 280, 60, RED);
     DrawText("游戏结束", Engine_GetScreenW() / 2 - 60, 350, 30, RAYWHITE);
