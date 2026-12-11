@@ -46,10 +46,10 @@ static void DrawScene(Map *map, Player *player, Monster *monster,
     Engine_DrawSpriteFrame(assets->slime,     mSprite, monster->pos.x, monster->pos.y);
 
     /* 5. HUD */
-    DrawRectangle(0, 0, Engine_GetScreenW(), 60, (Color){ 18, 20, 28, 255 });
+    DrawRectangle(0, 0, Engine_GetScreenW(), 60, Color{ 18, 20, 28, 255 });
     DrawText("Lava: 0/2", 20, 20, 22, GRAY);
     DrawText("Hint: ON", 200, 20, 22, GOLD);
-    DrawText("H: hint   R: restart   ESC: quit", 560, 22, 18, (Color){ 110, 120, 140, 255 });
+    DrawText("H: hint   R: restart   ESC: quit", 560, 22, 18, Color{ 110, 120, 140, 255 });
 }
 
 /* 渲染一帧并抓取屏幕
@@ -68,19 +68,19 @@ static void RenderAndCapture(Map *map, Player *player, Monster *monster,
     /* 先空转几帧，让 OpenGL 上下文和交换链稳定下来 */
     for (int i = 0; i < 5; i++) {
         BeginDrawing();
-        ClearBackground((Color){ 25, 28, 38, 255 });
+        ClearBackground(Color{ 25, 28, 38, 255 });
         EndDrawing();
     }
 
     /* 正式渲染场景 */
     BeginDrawing();
-    ClearBackground((Color){ 25, 28, 38, 255 });
+    ClearBackground(Color{ 25, 28, 38, 255 });
     DrawScene(map, player, monster, hint, showHint, assets, pSprite, mSprite);
     EndDrawing();
 
     /* 空转一帧，把刚才的画面交换到前台缓冲 */
     BeginDrawing();
-    ClearBackground((Color){ 25, 28, 38, 255 });
+    ClearBackground(Color{ 25, 28, 38, 255 });
     EndDrawing();
 
     /* 现在读到的就是刚才渲染的场景 */
@@ -146,17 +146,17 @@ int main(int argc, char **argv)
     const char *startShot = "build_test/screenshot_start.png";
     for (int i = 0; i < 5; i++) {
         BeginDrawing();
-        ClearBackground((Color){ 20, 24, 34, 255 });
+        ClearBackground(Color{ 20, 24, 34, 255 });
         EndDrawing();
     }
     BeginDrawing();
-    ClearBackground((Color){ 20, 24, 34, 255 });
+    ClearBackground(Color{ 20, 24, 34, 255 });
     DrawText("MAZE GAME", Engine_GetScreenW() / 2 - 155, 400, 60, RAYWHITE);
     DrawText("迷宫游戏", Engine_GetScreenW() / 2 - 80, 470, 30, GOLD);
     DrawText("Press SPACE to start", Engine_GetScreenW() / 2 - 130, 550, 26, GREEN);
     EndDrawing();
     BeginDrawing();
-    ClearBackground((Color){ 20, 24, 34, 255 });
+    ClearBackground(Color{ 20, 24, 34, 255 });
     EndDrawing();
     {
         Image img = LoadImageFromScreen();
