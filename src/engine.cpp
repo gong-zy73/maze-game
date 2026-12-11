@@ -28,6 +28,8 @@ void Engine_InitWindow(void)
     /* g_screenW/H 可能已被 Engine_ResizeForMap 按地图尺寸预先算好 */
     InitWindow(g_screenW, g_screenH, GAME_TITLE);
     SetTargetFPS(60);
+    /* ESC 直接退出：截图里一直写着 ESC: quit，但之前根本没实现 */
+    SetExitKey(KEY_ESCAPE);
     g_windowReady = true;
 
     MZ_LOG_INFO( "[Engine] window initialized: %dx%d", g_screenW, g_screenH);
@@ -104,16 +106,16 @@ void Engine_LoadAssets(Assets *assets)
     if (assets == NULL) return;
 
     /* ---- 地块贴图：老师资源，均为 48x48 单张 ---- */
-    assets->floor = LoadOrFallback("floor.png", (Color){ 207, 206, 181, 255 }, "floor");
-    assets->wall  = LoadOrFallback("wall.png",  (Color){ 143, 147, 149, 255 }, "wall");
-    assets->grass = LoadOrFallback("grass.png", (Color){  90, 118,  63, 255 }, "grass");
-    assets->lava  = LoadOrFallback("lava.png",  (Color){ 148,  84,  63, 255 }, "lava");
-    assets->start = LoadOrFallback("start.png", (Color){ 209, 192, 100, 255 }, "start");
-    assets->end   = LoadOrFallback("end.png",   (Color){ 200, 185, 106, 255 }, "end");
+    assets->floor = LoadOrFallback("floor.png", Color{ 207, 206, 181, 255 }, "floor");
+    assets->wall  = LoadOrFallback("wall.png",  Color{ 143, 147, 149, 255 }, "wall");
+    assets->grass = LoadOrFallback("grass.png", Color{  90, 118,  63, 255 }, "grass");
+    assets->lava  = LoadOrFallback("lava.png",  Color{ 148,  84,  63, 255 }, "lava");
+    assets->start = LoadOrFallback("start.png", Color{ 209, 192, 100, 255 }, "start");
+    assets->end   = LoadOrFallback("end.png",   Color{ 200, 185, 106, 255 }, "end");
 
     /* ---- 角色精灵图：144x192，3列x4行，每帧 48x48 ---- */
-    assets->character = LoadOrFallback("character.png", (Color){ 230, 150,  40, 255 }, "character");
-    assets->slime     = LoadOrFallback("slime.png",     (Color){  60, 170, 210, 255 }, "slime");
+    assets->character = LoadOrFallback("character.png", Color{ 230, 150,  40, 255 }, "character");
+    assets->slime     = LoadOrFallback("slime.png",     Color{  60, 170, 210, 255 }, "slime");
 
     assets->loaded = true;
     MZ_LOG_INFO( "[Engine] all assets ready (teacher resource pack)");
