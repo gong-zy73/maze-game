@@ -11,6 +11,7 @@
  * ============================================================ */
 #include "maze.h"
 #include "log.h"
+#include <time.h>   /* 随机生成用时间做种子 */
 
 /* ------------------------------------------------------------
  * 1. Map_LoadFromFile —— 从 txt 读取迷宫
@@ -114,28 +115,79 @@ void Map_FindStartEnd(Map *map)
 {
     if (map == NULL || map->tiles == NULL) return;
 
-    map->start = VEC2I(0, 0);
-    map->end   = VEC2I(map->cols - 1, map->rows - 1);
+    /* ★★★ 修掉的 bug：起点/终点被无条件覆盖 ★★★
+     *
+     * 原来的实现是"扫全图找第一个可走格当起点、最后一个可走格当终点"，
+     * 而且**无条件覆盖** map->start / map->end。
+     * 但 include/map.h 里对这个函数的定位是：
+     *   "主要用于『文件里没有显式标记起点终点』时的兜底"。
+     * 也就是说，只有在**拿不到**标记时才该用兜底逻辑。
+     *
+     * 这个语义错位造成两个实际的 bug：
+     *   1) Map_LoadFromFile 已经把 -1 / -2 的坐标记进了 map->start/end，
+     *      紧接着 game.c 又调本函数，于是终点被改成"最后一个可走格"。
+     *      只要文件里的 -2 不在最后一行，**终点门就画到别的格子去了**，
+     *      而胜利判定也跟着落在错误的格子上 —— 这一局根本赢不了。
+     *   2) 运行时生成的地图里 tiles 带 TILE_END 标记时，
+     *      绘制循环会画一扇终点门，overlay 又按 map->end 画一扇 ——
+     *      **画面上出现两个终点**（用户实际反馈过这个现象）。
+     *
+     * 现在的语义（和 map.h 的契约对齐）：
+     *   1) tiles 里有 TILE_START / TILE_END 标记 -> 用标记；
+     *   2) 否则 map->start / map->end 现值合法可走 -> 保留现值；
+     *   3) 都没有 -> 才退回"第一个/最后一个可走格"。
+     */
+    Vec2i markedStart = VEC2I(-1, -1);
+    Vec2i markedEnd   = VEC2I(-1, -1);
 
-    /* ★ 注意 ★
-       Map_LoadFromFile 读入时已经把 -1 / -2 转成了 TILE_FLOOR，
-       所以这里扫不到起点终点。
-       因此起点/终点坐标是在读文件时直接记下来的，
-       这个函数只作为"文件里没有显式标记起点终点"时的兜底：
-       找第一个可通行格当起点、最后一个当终点。 */
-    bool foundStart = false;
     for (int y = 0; y < map->rows; y++) {
         for (int x = 0; x < map->cols; x++) {
             TileType t = map->tiles[y * map->cols + x];
-            if (t != TILE_WALL && t != TILE_LAVA) {
-                if (!foundStart) {
-                    map->start = VEC2I(x, y);
-                    foundStart = true;
-                }
-                map->end = VEC2I(x, y);
-            }
+            if (t == TILE_START && markedStart.x < 0) markedStart = VEC2I(x, y);
+            if (t == TILE_END   && markedEnd.x   < 0) markedEnd   = VEC2I(x, y);
         }
     }
+
+    Vec2i start = map->start;
+    Vec2i end   = map->end;
+
+    /* --- 优先级 1：tiles 里的标记 --- */
+    if (markedStart.x >= 0) start = markedStart;
+    if (markedEnd.x   >= 0) end   = markedEnd;
+
+    /* --- 优先级 2：现值合法就保留 --- */
+    if (markedStart.x < 0 &&
+        !(start.x >= 0 && start.y >= 0 &&
+          start.x < map->cols && start.y < map->rows &&
+          map->tiles[start.y * map->cols + start.x] != TILE_WALL)) {
+        start = VEC2I(-1, -1);
+    }
+    if (markedEnd.x < 0 &&
+        !(end.x >= 0 && end.y >= 0 &&
+          end.x < map->cols && end.y < map->rows &&
+          map->tiles[end.y * map->cols + end.x] != TILE_WALL)) {
+        end = VEC2I(-1, -1);
+    }
+
+    /* --- 优先级 3：兜底（第一个 / 最后一个可走格）--- */
+    if (start.x < 0 || end.x < 0) {
+        Vec2i first = VEC2I(-1, -1);
+        Vec2i last  = VEC2I(-1, -1);
+        for (int y = 0; y < map->rows; y++) {
+            for (int x = 0; x < map->cols; x++) {
+                if (map->tiles[y * map->cols + x] == TILE_WALL) continue;
+                if (first.x < 0) first = VEC2I(x, y);
+                last = VEC2I(x, y);
+            }
+        }
+        if (start.x < 0) start = first;
+        if (end.x   < 0) end   = last;
+    }
+    if (start.x < 0) start = VEC2I(0, 0);
+    if (end.x   < 0) end   = VEC2I(map->cols - 1, map->rows - 1);
+
+    map->start = start;
+    map->end   = end;
 }
 
 /* ------------------------------------------------------------
@@ -260,7 +312,9 @@ bool Map_GenerateRandom(Map *map, int cols, int rows)
     }
 
     /* 递归分割生成内部迷宫 */
-    unsigned rng = 0x9E3779B9u;   /* 固定种子，方便复现；想每次不同可换成 time(NULL) */
+    /* 用时间做种子：每按一次 G 都能看到不同的迷宫。
+       如果报告里需要"固定种子复现"，把这一行换回 0x9E3779B9u 即可。 */
+    unsigned rng = (unsigned)time(NULL);
     DivideRegion(map, 1, 1, cols - 2, rows - 2, &rng);
 
     /* 起点(1,1)、终点(cols-2, rows-2) */
